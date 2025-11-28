@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz com Timer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Quiz Simples</h2>
+
+    <div id="timer">⏱️ Tempo: 60s</div>
+
+    <div id="quiz"></div>
+
+    <button onclick="finishQuiz()">Finalizar</button>
+    <button onclick="restartQuiz()">Reiniciar</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    const questions = [
+        { question: "O céu é azul?", answer: "sim" },
+        { question: "2 + 2 é igual a 4?", answer: "sim" },
+        { question: "A água ferve a 50°C?", answer: "não" },
+        { question: "O Brasil fica na América do Sul?", answer: "sim" },
+        { question: "Peixes respiram ar como os humanos?", answer: "não" },
+        { question: "O sol é uma estrela?", answer: "sim" },
+        { question: "A Terra é plana?", answer: "não" },
+        { question: "Todo mamífero tem pelos?", answer: "não" },
+        { question: "Abelhas produzem mel?", answer: "sim" },
+        { question: "Gatos são répteis?", answer: "não" }
+    ];
+
+    let timeLeft = 60;
+    let timerInterval;
+
+    function startTimer() {
+        timeLeft = 60;
+        document.getElementById("timer").textContent = `⏱️ Tempo: ${timeLeft}s`;
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById("timer").textContent = `⏱️ Tempo: ${timeLeft}s`;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                finishQuiz();
+            }
+        }, 1000);
+    }
+
+    function loadQuiz() {
+        const quizDiv = document.getElementById("quiz");
+        quizDiv.innerHTML = "";
+
+        questions.forEach((q, index) => {
+            quizDiv.innerHTML += `
+                <div class="question" id="q${index}">
+                    <p><b>${q.question}</b></p>
+                    <button onclick="checkAnswer(${index}, 'sim')">Sim</button>
+                    <button onclick="checkAnswer(${index}, 'não')">Não</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("result").innerHTML = "";
+        startTimer();
+    }
+
+    function checkAnswer(index, userAnswer) {
+        const questionDiv = document.getElementById(`q${index}`);
+
+        if (userAnswer === questions[index].answer) {
+            questionDiv.classList.add("correct");
+        } else {
+            questionDiv.classList.add("incorrect");
+        }
+
+        questionDiv.querySelectorAll("button").forEach(btn => btn.disabled = true);
+    }
+
+    function finishQuiz() {
+        clearInterval(timerInterval);
+        document.getElementById("result").innerHTML = "<h3>Quiz finalizado!</h3>";
+    }
+
+    function restartQuiz() {
+        clearInterval(timerInterval);
+        loadQuiz();
+    }
+
+    loadQuiz();
+</script>
+
+</body>
+</html>
